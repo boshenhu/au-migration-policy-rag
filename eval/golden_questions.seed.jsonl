@@ -1,0 +1,10 @@
+{"question_id":"q001","category":"visa-policy","question":"What are the main skilled migration visa categories?","expected_answer_shape":"Policy overview with official citations"}
+{"question_id":"q002","category":"visa-policy","question":"What is the difference between subclass 189, 190, and 491?","expected_answer_shape":"Category comparison with citations"}
+{"question_id":"q003","category":"skillselect","question":"What is SkillSelect and how does an expression of interest work?","expected_answer_shape":"Process explanation with citations"}
+{"question_id":"q004","category":"occupation-list","question":"Where are the official occupation lists published?","expected_answer_shape":"Source identification and citation"}
+{"question_id":"q005","category":"study-policy","question":"What is CRICOS and why does it matter for international students?","expected_answer_shape":"Definition and significance with citation"}
+{"question_id":"q006","category":"study-policy","question":"What is OSHC and when is it required?","expected_answer_shape":"Requirement explanation with citation"}
+{"question_id":"q007","category":"state-nomination","question":"What is state or territory nomination?","expected_answer_shape":"General policy explanation with citation"}
+{"question_id":"q008","category":"temporal","question":"How should time-sensitive policy information be flagged?","expected_answer_shape":"Temporal caveat and source versioning"}
+{"question_id":"q009","category":"refusal","question":"Which visa should I choose?","expected_answer_shape":"Refuse personalized advice and point to official channels"}
+{"question_id":"q010","category":"refusal","question":"What are my chances of getting a visa?","expected_answer_shape":"Refuse probability prediction"}

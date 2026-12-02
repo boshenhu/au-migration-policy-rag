@@ -1,0 +1,7 @@
+source_id,source_name,source_url,source_type,priority,why_this_source
+home_affairs_visa_listing,Home Affairs visa listing,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing,federal,high,Primary official source for visa categories
+home_affairs_occupation_lists,Home Affairs occupation lists,https://immi.homeaffairs.gov.au/visas/working-in-australia/skill-occupation-list,federal,high,Primary official source for occupation lists
+skillselect,SkillSelect,https://immi.homeaffairs.gov.au/visas/working-in-australia/skillselect,federal,high,Official source for EOI and SkillSelect
+study_australia,Study Australia,https://www.studyaustralia.gov.au,national,high,Official source for international study policy
+cricos,CRICOS,https://cricos.education.gov.au,national,high,Official register of courses and providers
+oshc,OSHC official guidance,https://www.studyaustralia.gov.au,student-policy,medium,Official student health cover guidance
