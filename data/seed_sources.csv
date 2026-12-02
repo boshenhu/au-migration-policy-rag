@@ -1,7 +1,31 @@
 source_id,source_name,source_url,source_type,priority,why_this_source
-home_affairs_visa_listing,Home Affairs visa listing,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing,federal,high,Primary official source for visa categories
+home_affairs_visa_finder,Home Affairs visa finder,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-finder,federal,high,Official visa category discovery entry point
+home_affairs_visa_listing,Home Affairs visa listing,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing,federal,high,Primary official index for visa subclasses
+home_affairs_189_points_tested,Home Affairs subclass 189 points tested,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-independent-189/points-tested,federal,high,Official points-tested skilled independent visa page
+home_affairs_190,Home Affairs subclass 190,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-nominated-190,federal,high,Official skilled nominated visa page
+home_affairs_491,Home Affairs subclass 491,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-work-regional-provisional-491,federal,high,Official regional provisional visa page
+home_affairs_494,Home Affairs subclass 494,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-employer-sponsored-regional-494,federal,high,Official regional employer sponsored visa page
+home_affairs_186,Home Affairs subclass 186,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/employer-nomination-scheme-186,federal,high,Official permanent employer sponsored visa page
+home_affairs_482,Home Affairs subclass 482,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skills-in-demand-482,federal,high,Official temporary skilled visa page
+home_affairs_485,Home Affairs subclass 485,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/temporary-graduate-485,federal,high,Official temporary graduate visa page
 home_affairs_occupation_lists,Home Affairs occupation lists,https://immi.homeaffairs.gov.au/visas/working-in-australia/skill-occupation-list,federal,high,Primary official source for occupation lists
-skillselect,SkillSelect,https://immi.homeaffairs.gov.au/visas/working-in-australia/skillselect,federal,high,Official source for EOI and SkillSelect
-study_australia,Study Australia,https://www.studyaustralia.gov.au,national,high,Official source for international study policy
-cricos,CRICOS,https://cricos.education.gov.au,national,high,Official register of courses and providers
-oshc,OSHC official guidance,https://www.studyaustralia.gov.au,student-policy,medium,Official student health cover guidance
+home_affairs_skillselect,Home Affairs SkillSelect,https://immi.homeaffairs.gov.au/visas/working-in-australia/skillselect,federal,high,Official SkillSelect overview
+home_affairs_eoi,Home Affairs expression of interest,https://immi.homeaffairs.gov.au/visas/working-in-australia/skillselect/expression-of-interest,federal,high,Official expression of interest process page
+home_affairs_skills_assessment,Home Affairs skills assessment,https://immi.homeaffairs.gov.au/visas/working-in-australia/skills-assessment,federal,high,Official skills assessment guidance
+home_affairs_invitation_rounds,Home Affairs invitation rounds,https://immi.homeaffairs.gov.au/visas/working-in-australia/skillselect/rounds/invitation-rounds,federal,high,Official invitation round history
+home_affairs_processing_times,Home Affairs global processing times,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-processing-times/global-visa-processing-times,federal,medium,Official processing time data
+home_affairs_skilled_priorities,Home Affairs skilled processing priorities,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-processing-times/visa-processing-priorities/skilled-visa,federal,medium,Official skilled processing priority rules
+home_affairs_student_500,Home Affairs subclass 500,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500,federal,high,Official student visa page
+home_affairs_student_rules,Home Affairs student visa rule changes,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/changes-to-student-visa-application-rules-500-590,federal,high,Official student visa rule changes
+home_affairs_genuine_student,Home Affairs genuine student requirement,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500/genuine-student-requirement,federal,high,Official genuine student requirement page
+home_affairs_under_18_welfare,Home Affairs under 18 welfare,https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500/welfare-arrangements-students-under-18,federal,high,Official welfare requirement page
+home_affairs_see_conditions,Home Affairs see visa conditions,https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/see-your-visa-conditions,federal,medium,Official visa condition lookup page
+home_affairs_conditions_list,Home Affairs visa conditions list,https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/conditions-list,federal,medium,Official visa condition reference
+home_affairs_health,Home Affairs health requirements,https://immi.homeaffairs.gov.au/visas/getting-a-visa/health-requirements,federal,medium,Official health requirement guidance
+home_affairs_character,Home Affairs character requirements,https://immi.homeaffairs.gov.au/visas/getting-a-visa/character-requirements,federal,medium,Official character requirement guidance
+study_australia_home,Study Australia home,https://www.studyaustralia.gov.au,national,high,Official international student portal
+study_australia_find_course,Study Australia find a course,https://www.studyaustralia.gov.au/en/plan-your-studies/find-a-course,national,high,Official course discovery page
+study_australia_student_visa,Study Australia student visa guide,https://www.studyaustralia.gov.au/en/plan-your-move/your-guide-to-visas/student-visa-subclass-500,national,high,Official student visa summary
+study_australia_governance,Study Australia education governance,https://www.studyaustralia.gov.au/en/Agent-Hub/education-governance-and-delivery,national,high,Official education governance overview
+study_australia_rights,Study Australia student rights,https://www.studyaustralia.gov.au/en/life-in-australia/student-support-services/legal-rights-and-protections,national,high,Official student rights page
+cricos,CRICOS,https://cricos.education.gov.au,register,high,Official register of courses and providers

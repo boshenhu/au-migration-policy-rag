@@ -30,28 +30,45 @@ It does not:
 
 ```text
 au-migration-policy-rag/
-├── docs/
-│   ├── project-position.md
-│   ├── week-01-plan.md
-│   ├── evaluation-plan.md
-│   └── decision-log.md
-├── data/
-│   └── seed_sources.csv
-├── eval/
-│   └── golden_questions.seed.jsonl
-├── src/
-│   ├── ingestion/
-│   ├── retrieval/
-│   ├── generation/
-│   └── api/
-└── tests/
+|-- docs/
+|   |-- project-position.md
+|   |-- metadata-schema.md
+|   |-- week-01-plan.md
+|   |-- evaluation-plan.md
+|   `-- decision-log.md
+|-- data/
+|   `-- seed_sources.csv
+|-- eval/
+|   `-- golden_questions.seed.jsonl
+|-- src/
+|   |-- ingestion/
+|   |-- retrieval/
+|   |-- generation/
+|   `-- api/
+`-- tests/
 ```
+
+## Key documents
+
+- [Project position](docs/project-position.md)
+- [Metadata schema](docs/metadata-schema.md)
+- [Week 1 plan](docs/week-01-plan.md)
+- [Evaluation plan](docs/evaluation-plan.md)
+- [Decision log](docs/decision-log.md)
+
+## Seed corpus
+
+The current seed corpus contains 30 official Australian migration and education pages. See `data/seed_sources.csv`.
+
+## Golden set
+
+The current golden set contains 50 questions across visa policy, occupation and SkillSelect, study and CRICOS, temporal handling, and refusal. See `eval/golden_questions.seed.jsonl`.
 
 ## Current milestone
 
 Vertical slice:
-- 20 to 30 official pages
+- 30 official pages
 - BM25 + vector retrieval + RRF
 - One LLM generation path
-- 20 golden questions
+- 50 golden questions
 - A repeatable evaluation report
