@@ -62,7 +62,7 @@ The current seed corpus contains 30 official Australian migration and education 
 
 ## Golden set
 
-The current golden set contains 50 questions across visa policy, occupation and SkillSelect, study and CRICOS, temporal handling, and refusal. See `eval/golden_questions.seed.jsonl`.
+The current golden set contains 50 questions across visa policy, occupation and SkillSelect, study and CRICOS, temporal handling, and refusal. It uses schema v2 with `expected_answer` and `must_refuse`. See `eval/golden_questions.seed.jsonl`.
 
 ## Current milestone
 
