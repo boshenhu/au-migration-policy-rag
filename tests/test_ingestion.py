@@ -143,7 +143,7 @@ def test_extract_html_reads_hidden_page_schema_json() -> None:
 
     title, text = extract_html(page_html)
 
-    assert title == ""
+    assert title == "Skilled Independent visa (subclass 189) - Points-tested stream"
     assert "Skilled Independent visa (subclass 189)" in text
     assert "This visa lets invited workers live and work permanently anywhere in Australia." in text
     assert "have a suitable skills assessment" in text

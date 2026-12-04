@@ -102,7 +102,7 @@ class _PolicyHTMLParser(HTMLParser):
 class _HiddenInputParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.values: list[str] = []
+        self.items: list[tuple[str, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag.lower() != "input":
@@ -117,7 +117,7 @@ class _HiddenInputParser(HTMLParser):
         lowered_name = name.lower()
         if any(token in lowered_name for token in HIDDEN_NAME_EXCLUDE_TOKENS):
             return
-        self.values.append(value)
+        self.items.append((name, value))
 
 
 class _FragmentTextParser(HTMLParser):
@@ -193,6 +193,28 @@ def _hidden_value_text(value: str) -> str:
     return _strip_html_fragment(decoded)
 
 
+
+def _title_from_hidden_values(items: list[tuple[str, str]]) -> str:
+    for _, value in items:
+        decoded = unescape(value).strip()
+        if not decoded.startswith(("{", "[")):
+            continue
+        try:
+            parsed = json.loads(decoded)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(parsed, dict):
+            continue
+        heading = parsed.get("visaSubclassHeading")
+        title = parsed.get("title")
+        if isinstance(heading, str) and isinstance(title, str) and heading and title:
+            return normalize_text(f"{heading} - {title}")
+        if isinstance(heading, str) and heading:
+            return normalize_text(heading)
+        if isinstance(title, str) and title:
+            return normalize_text(title)
+    return ""
+
 def extract_html(raw_html: str) -> tuple[str, str]:
     """Extract a page title and readable text from visible HTML and hidden page-schema fields."""
     parser = _PolicyHTMLParser()
@@ -202,9 +224,10 @@ def extract_html(raw_html: str) -> tuple[str, str]:
     parser.close()
     hidden_parser.close()
 
-    hidden_texts = [_hidden_value_text(value) for value in hidden_parser.values]
+    hidden_texts = [_hidden_value_text(value) for _, value in hidden_parser.items]
     visible_text = parser.text
     hidden_text = "\n".join(text for text in hidden_texts if text)
     combined_text = "\n".join(part for part in (visible_text, hidden_text) if part)
 
-    return parser.title, normalize_text(combined_text)
+    title = parser.title or _title_from_hidden_values(hidden_parser.items)
+    return title, normalize_text(combined_text)
