@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import html
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -117,3 +119,32 @@ def test_policy_area_inference(source_id: str, expected_area: str) -> None:
     document = build_document(make_source(source_id), response, FIXED_NOW)
 
     assert document.policy_area == expected_area
+
+def test_extract_html_reads_hidden_page_schema_json() -> None:
+    schema = {
+        "title": "Points-tested stream",
+        "visaSubclassHeading": "Skilled Independent visa (subclass 189)",
+        "description": "This visa lets invited workers live and work permanently anywhere in Australia.",
+        "applicant": {
+            "overview": {
+                "notes": "<ul><li>have a suitable skills assessment</li><li>satisfy the points test</li></ul>"
+            }
+        },
+    }
+    page_html = f"""
+    <!doctype html>
+    <html>
+      <head><title></title></head>
+      <body>
+        <input type="hidden" name="ctl00$PlaceHolderMain$PageSchemaHiddenField$Input" value="{html.escape(json.dumps(schema), quote=True)}" />
+      </body>
+    </html>
+    """
+
+    title, text = extract_html(page_html)
+
+    assert title == ""
+    assert "Skilled Independent visa (subclass 189)" in text
+    assert "This visa lets invited workers live and work permanently anywhere in Australia." in text
+    assert "have a suitable skills assessment" in text
+    assert "satisfy the points test" in text

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 import re
 from html import unescape
 from html.parser import HTMLParser
+from typing import Any
 
 SKIP_TAGS = {"script", "style", "noscript", "template"}
 LAYOUT_TAGS = {"header", "footer", "nav", "aside"}
@@ -39,6 +41,8 @@ BLOCK_TAGS = {
     "tr",
     "ul",
 }
+HIDDEN_VALUE_MIN_LENGTH = 100
+HIDDEN_NAME_EXCLUDE_TOKENS = ("__", "image", "banner", "viewstate", "eventvalidation")
 
 
 class _PolicyHTMLParser(HTMLParser):
@@ -95,6 +99,54 @@ class _PolicyHTMLParser(HTMLParser):
             self._text_parts.append(data)
 
 
+class _HiddenInputParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.values: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() != "input":
+            return
+        attributes = {key.lower(): value for key, value in attrs}
+        if attributes.get("type", "").lower() != "hidden":
+            return
+        name = attributes.get("name") or attributes.get("id") or ""
+        value = attributes.get("value") or ""
+        if len(value) < HIDDEN_VALUE_MIN_LENGTH:
+            return
+        lowered_name = name.lower()
+        if any(token in lowered_name for token in HIDDEN_NAME_EXCLUDE_TOKENS):
+            return
+        self.values.append(value)
+
+
+class _FragmentTextParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._text_parts: list[str] = []
+        self._skip_depth = 0
+
+    @property
+    def text(self) -> str:
+        return normalize_text("".join(self._text_parts))
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() in SKIP_TAGS:
+            self._skip_depth += 1
+        elif tag.lower() in BLOCK_TAGS and self._text_parts and not self._text_parts[-1].endswith("\n"):
+            self._text_parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() in SKIP_TAGS and self._skip_depth:
+            self._skip_depth -= 1
+        elif tag.lower() in BLOCK_TAGS and self._text_parts and not self._text_parts[-1].endswith("\n"):
+            self._text_parts.append("\n")
+
+    def handle_data(self, data: str) -> None:
+        if not self._skip_depth:
+            self._text_parts.append(data)
+
+
 def normalize_text(value: str) -> str:
     value = unescape(value)
     value = value.replace("\xa0", " ")
@@ -104,9 +156,55 @@ def normalize_text(value: str) -> str:
     return value.strip()
 
 
-def extract_html(raw_html: str) -> tuple[str, str]:
-    """Extract a page title and readable text from raw HTML."""
-    parser = _PolicyHTMLParser()
-    parser.feed(raw_html)
+def _strip_html_fragment(value: str) -> str:
+    parser = _FragmentTextParser()
+    parser.feed(value)
     parser.close()
-    return parser.title, parser.text
+    return parser.text
+
+
+def _collect_json_strings(value: Any) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        strings: list[str] = []
+        for child in value.values():
+            strings.extend(_collect_json_strings(child))
+        return strings
+    if isinstance(value, list):
+        strings = []
+        for child in value:
+            strings.extend(_collect_json_strings(child))
+        return strings
+    return []
+
+
+def _hidden_value_text(value: str) -> str:
+    decoded = unescape(value).strip()
+    if decoded.startswith(("{", "[")):
+        try:
+            parsed = json.loads(decoded)
+        except json.JSONDecodeError:
+            pass
+        else:
+            strings = _collect_json_strings(parsed)
+            texts = [_strip_html_fragment(string) for string in strings if string]
+            return "\n".join(text for text in texts if text)
+    return _strip_html_fragment(decoded)
+
+
+def extract_html(raw_html: str) -> tuple[str, str]:
+    """Extract a page title and readable text from visible HTML and hidden page-schema fields."""
+    parser = _PolicyHTMLParser()
+    hidden_parser = _HiddenInputParser()
+    parser.feed(raw_html)
+    hidden_parser.feed(raw_html)
+    parser.close()
+    hidden_parser.close()
+
+    hidden_texts = [_hidden_value_text(value) for value in hidden_parser.values]
+    visible_text = parser.text
+    hidden_text = "\n".join(text for text in hidden_texts if text)
+    combined_text = "\n".join(part for part in (visible_text, hidden_text) if part)
+
+    return parser.title, normalize_text(combined_text)

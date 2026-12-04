@@ -80,4 +80,4 @@ Install the development environment and run the first three official pages:
 uv run python -m src.ingestion.cli --limit 3
 ```
 
-Artifacts are written to `artifacts/ingestion` and are intentionally not committed.
+Artifacts are written to `artifacts/ingestion` and are intentionally not committed. The extractor reads both visible HTML and Home Affairs hidden page-schema fields.
