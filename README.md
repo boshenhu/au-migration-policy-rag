@@ -72,3 +72,12 @@ Vertical slice:
 - One LLM generation path
 - 50 golden questions
 - A repeatable evaluation report
+## Run local ingestion
+
+Install the development environment and run the first three official pages:
+
+```powershell
+uv run python -m src.ingestion.cli --limit 3
+```
+
+Artifacts are written to `artifacts/ingestion` and are intentionally not committed.
