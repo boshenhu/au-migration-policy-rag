@@ -41,6 +41,7 @@ BLOCK_TAGS = {
     "tr",
     "ul",
 }
+HEADING_TAGS = {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
 HIDDEN_VALUE_MIN_LENGTH = 100
 HIDDEN_NAME_EXCLUDE_TOKENS = ("__", "image", "banner", "viewstate", "eventvalidation")
 
@@ -72,8 +73,10 @@ class _PolicyHTMLParser(HTMLParser):
             return
         if tag == "title":
             self._in_title = True
-        if tag in BLOCK_TAGS and self._text_parts and not self._text_parts[-1].endswith("\n"):
-            self._text_parts.append("\n")
+        if tag in BLOCK_TAGS and self._text_parts:
+            separator = "\n\n\n" if tag in HEADING_TAGS else "\n"
+            if not self._text_parts[-1].endswith(separator):
+                self._text_parts.append(separator)
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.lower()
@@ -92,6 +95,8 @@ class _PolicyHTMLParser(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         if self._skip_depth or self._layout_depth:
+            return
+        if not data.strip() and '\n' in data:
             return
         if self._in_title:
             self._title_parts.append(data)
@@ -133,8 +138,10 @@ class _FragmentTextParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag.lower() in SKIP_TAGS:
             self._skip_depth += 1
-        elif tag.lower() in BLOCK_TAGS and self._text_parts and not self._text_parts[-1].endswith("\n"):
-            self._text_parts.append("\n")
+        elif tag.lower() in BLOCK_TAGS and self._text_parts:
+            separator = "\n\n\n" if tag.lower() in HEADING_TAGS else "\n"
+            if not self._text_parts[-1].endswith(separator):
+                self._text_parts.append(separator)
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() in SKIP_TAGS and self._skip_depth:
@@ -143,8 +150,11 @@ class _FragmentTextParser(HTMLParser):
             self._text_parts.append("\n")
 
     def handle_data(self, data: str) -> None:
-        if not self._skip_depth:
-            self._text_parts.append(data)
+        if self._skip_depth:
+            return
+        if not data.strip() and '\n' in data:
+            return
+        self._text_parts.append(data)
 
 
 def normalize_text(value: str) -> str:
@@ -152,7 +162,7 @@ def normalize_text(value: str) -> str:
     value = value.replace("\xa0", " ")
     value = re.sub(r"[ \t\r\f\v]+", " ", value)
     value = re.sub(r"\n[ ]+", "\n", value)
-    value = re.sub(r"\n{3,}", "\n\n", value)
+    value = re.sub(r"\n{4,}", "\n\n\n", value)
     return value.strip()
 
 
@@ -179,6 +189,27 @@ def _collect_json_strings(value: Any) -> list[str]:
     return []
 
 
+def _json_blocks(value: Any) -> list[str]:
+    if isinstance(value, str):
+        text = _strip_html_fragment(value)
+        return [text] if text else []
+    if isinstance(value, list):
+        return [block for child in value for block in _json_blocks(child)]
+    if isinstance(value, dict):
+        blocks: list[str] = []
+        direct_strings = [child for child in value.values() if isinstance(child, str)]
+        if direct_strings:
+            texts = [_strip_html_fragment(child) for child in direct_strings]
+            direct_block = '\n'.join(text for text in texts if text)
+            if direct_block:
+                blocks.append(direct_block)
+        for child in value.values():
+            if not isinstance(child, str):
+                blocks.extend(_json_blocks(child))
+        return blocks
+    return []
+
+
 def _hidden_value_text(value: str) -> str:
     decoded = unescape(value).strip()
     if decoded.startswith(("{", "[")):
@@ -187,9 +218,7 @@ def _hidden_value_text(value: str) -> str:
         except json.JSONDecodeError:
             pass
         else:
-            strings = _collect_json_strings(parsed)
-            texts = [_strip_html_fragment(string) for string in strings if string]
-            return "\n".join(text for text in texts if text)
+            return "\n\n\n".join(block for block in _json_blocks(parsed) if block)
     return _strip_html_fragment(decoded)
 
 
@@ -226,8 +255,8 @@ def extract_html(raw_html: str) -> tuple[str, str]:
 
     hidden_texts = [_hidden_value_text(value) for _, value in hidden_parser.items]
     visible_text = parser.text
-    hidden_text = "\n".join(text for text in hidden_texts if text)
-    combined_text = "\n".join(part for part in (visible_text, hidden_text) if part)
+    hidden_text = "\n\n\n".join(text for text in hidden_texts if text)
+    combined_text = "\n\n\n".join(part for part in (visible_text, hidden_text) if part)
 
     title = parser.title or _title_from_hidden_values(hidden_parser.items)
     return title, normalize_text(combined_text)

@@ -8,4 +8,4 @@ dist/
 build/
 *.py[cod]
 artifacts/
-.pytest_tmp/
+.pytest_tmp*/

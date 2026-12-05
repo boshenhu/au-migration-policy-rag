@@ -3,10 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Sequence
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from .chunker import chunk_document
 from .extractor import extract_html
 from .fetcher import fetch_page
 from .models import FetchResponse, IngestedDocument, SourceRecord
@@ -105,7 +107,9 @@ def run_ingestion(
     text_dir.mkdir(parents=True, exist_ok=True)
 
     metadata_path = output_dir / "metadata.jsonl"
+    chunks_path = output_dir / 'chunks.jsonl'
     documents: list[dict[str, Any]] = []
+    chunks: list[dict[str, Any]] = []
 
     for source in sources:
         response = fetch_page(source.source_url)
@@ -115,9 +119,14 @@ def run_ingestion(
         raw_path.write_text(document.raw_html, encoding="utf-8")
         text_path.write_text(document.text, encoding="utf-8")
         documents.append(document.metadata())
+        chunks.extend(asdict(chunk) for chunk in chunk_document(document))
 
     metadata_path.write_text(
         "".join(f"{json.dumps(document, ensure_ascii=False, sort_keys=True)}\n" for document in documents),
         encoding="utf-8",
+    )
+    chunks_path.write_text(
+        ''.join(f'{json.dumps(chunk, ensure_ascii=False, sort_keys=True)}\n' for chunk in chunks),
+        encoding='utf-8',
     )
     return documents

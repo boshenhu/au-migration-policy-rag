@@ -50,9 +50,11 @@ Every ingested page must store:
 | `source_priority` | yes | `high`, `medium`, or `low`, matching the seed CSV. |
 | `quality_flags` | yes | Array of quality warnings such as `table_heavy`, `dynamic_content`, or `low_text_yield`. |
 
-## Chunk metadata
+## Raw chunk schema
 
-Every retrieval chunk must store:
+The ingestion layer writes a raw, retriever-independent chunk record. It contains enough parent-document metadata to cite the chunk and reproduce its offsets. It intentionally does not include embeddings, BM25 tokens, or retrieval-specific normalisation.
+
+Every raw chunk must store:
 
 | Field | Required | Description |
 | --- | --- | --- |
@@ -69,6 +71,9 @@ Every retrieval chunk must store:
 | `char_end` | yes | End character offset in the extracted text. |
 | `section_path` | no | Heading path for the chunk, such as `Eligibility > Points test`. |
 | `text` | yes | The chunk text used for retrieval and generation. |
+| `extraction_method` | yes | Extraction method used to produce the parent text. |
+| `chunk_method` | yes | Chunking method, currently `structure-aware-v1`. |
+| `chunk_schema_version` | yes | Raw chunk schema version, currently `v1`. |
 | `summary` | no | Optional short summary for debugging or reranking. |
 | `table_context` | no | Normalised table context when the chunk contains table content. |
 | `list_context` | no | List structure when the chunk is extracted from a list. |
@@ -90,7 +95,12 @@ Every retrieval chunk must store:
 | `effective_from` | no | Policy effective date for this chunk. |
 | `effective_to` | no | Policy end or replacement date for this chunk. |
 | `version_label` | no | Human-readable version label for this chunk. |
-| `citation_anchor` | yes | Stable text anchor or fragment used to build a citation. |
+
+## Retrieval index schema
+
+A retrieval index record is derived from a raw chunk. It may add index-specific fields such as `embedder`, `embedding_model`, `embedding_version`, `bm25_tokens`, `retrieval_tags`, and `citation_anchor`. Those fields must remain outside the raw chunk schema so ingestion does not depend on a particular retrieval implementation.
+
+The first retrieval implementation will define a separate BM25 record schema in `docs/retrieval-schema.md`.
 
 ## Citation contract
 

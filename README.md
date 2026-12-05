@@ -37,8 +37,11 @@ au-migration-policy-rag/
 |   |-- evaluation-plan.md
 |   `-- decision-log.md
 |-- data/
-|   `-- seed_sources.csv
+|   |-- seed_sources.csv
+|   `-- documents/
+|       `-- README.md
 |-- eval/
+|   |-- golden_questions.candidates.jsonl
 |   `-- golden_questions.seed.jsonl
 |-- src/
 |   |-- ingestion/
@@ -54,23 +57,26 @@ au-migration-policy-rag/
 - [Metadata schema](docs/metadata-schema.md)
 - [Week 1 plan](docs/week-01-plan.md)
 - [Evaluation plan](docs/evaluation-plan.md)
+- [Golden question lifecycle](docs/golden-question-lifecycle.md)
 - [Decision log](docs/decision-log.md)
 
 ## Seed corpus
 
-The current seed corpus contains 30 official Australian migration and education pages. See `data/seed_sources.csv`.
+The current seed corpus contains 11 registered sources. See `data/seed_sources.csv`. Source documents are stored in `data/documents/` with provenance notes.
 
 ## Golden set
 
-The current golden set contains 50 questions across visa policy, occupation and SkillSelect, study and CRICOS, temporal handling, and refusal. It uses schema v2 with `expected_answer` and `must_refuse`. See `eval/golden_questions.seed.jsonl`.
+The current golden set contains 13 questions across visa policy, occupation and SkillSelect, study and CRICOS, and refusal. It uses schema v2 with `expected_answer` and `must_refuse`. See `eval/golden_questions.seed.jsonl`.
+
+New questions start as evidence-backed candidates in `eval/golden_questions.candidates.jsonl`. They are promoted only after human review, following `docs/golden-question-lifecycle.md`.
 
 ## Current milestone
 
 Vertical slice:
-- 30 official pages
+- 11 registered sources
 - BM25 + vector retrieval + RRF
 - One LLM generation path
-- 50 golden questions
+- 13 quality-gated golden questions
 - A repeatable evaluation report
 ## Run local ingestion
 
@@ -80,4 +86,14 @@ Install the development environment and run the first three official pages:
 uv run python -m src.ingestion.cli --limit 3
 ```
 
-Artifacts are written to `artifacts/ingestion` and are intentionally not committed. The extractor reads both visible HTML and Home Affairs hidden page-schema fields.
+## Validate evaluation data
+
+```powershell
+uv run python -m src.evaluation.cli
+```
+
+This checks the active golden set and candidate queue for schema, source, identifier, duplicate, and review-contract violations.
+
+## Ingestion artifacts
+
+Artifacts are written to `artifacts/ingestion` and are intentionally not committed. Each run stores raw HTML, extracted text, document metadata, and structure-aware chunks in `chunks.jsonl`. The extractor reads both visible HTML and Home Affairs hidden page-schema fields.
