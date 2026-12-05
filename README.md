@@ -58,6 +58,7 @@ au-migration-policy-rag/
 - [Week 1 plan](docs/week-01-plan.md)
 - [Evaluation plan](docs/evaluation-plan.md)
 - [Golden question lifecycle](docs/golden-question-lifecycle.md)
+- [Retrieval schema](docs/retrieval-schema.md)
 - [Decision log](docs/decision-log.md)
 
 ## Seed corpus
@@ -99,6 +100,14 @@ uv run python -m src.evaluation.cli
 ```
 
 This checks the active golden set and candidate queue for schema, source, identifier, duplicate, and review-contract violations.
+
+## Run BM25 baseline
+
+```powershell
+uv run python -m src.retrieval.cli
+```
+
+This evaluates the candidate questions against the current ingestion chunks and writes `artifacts/retrieval/bm25-baseline.jsonl`.
 
 ## Ingestion artifacts
 

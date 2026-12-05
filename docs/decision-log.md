@@ -15,3 +15,4 @@
 | 2026-12-05 | Reduce active golden set from 50 to 13 | Removes broad, low-discriminative definition questions and keeps a quality-gated control set with stable IDs |
 | 2026-12-05 | Phase the evidence scope from single-document to controlled multi-source to production | Keeps early evaluation reproducible while allowing later cross-source reasoning and source-hierarchy testing |
 | 2026-12-05 | Ingest local PDFs with pdfplumber | Preserves page boundaries and source-file hashes for the legislative evidence snapshot without coupling ingestion to a retrieval implementation |
+| 2026-12-05 | Implement dependency-free BM25 baseline | Provides a reproducible keyword-retrieval control before adding embeddings or hybrid ranking |
