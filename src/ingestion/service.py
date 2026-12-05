@@ -12,9 +12,12 @@ from .chunker import chunk_document
 from .extractor import extract_html
 from .fetcher import fetch_page
 from .models import FetchResponse, IngestedDocument, SourceRecord
+from .pdf_extractor import extract_pdf
 
 EXTRACTION_METHOD = "custom-html-v1"
+PDF_EXTRACTION_METHOD = "pdfplumber-v1"
 TEXT_YIELD_WARNING_THRESHOLD = 500
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def sha256_text(value: str) -> str:
@@ -56,6 +59,9 @@ def build_document(
     response: FetchResponse,
     captured_at: datetime,
 ) -> IngestedDocument:
+    if source.local_path and "application/pdf" in response.content_type.lower():
+        return _build_pdf_document(source, response, captured_at)
+
     raw_html = response.body.decode("utf-8", errors="replace")
     page_title, text = extract_html(raw_html)
 
@@ -83,12 +89,54 @@ def build_document(
         last_verified_at=iso_utc(captured_at),
         http_status=response.status_code,
         content_type=response.content_type.split(";", 1)[0].strip(),
-        html_sha256=sha256_text(raw_html),
+        source_sha256=sha256_text(raw_html),
         text_sha256=sha256_text(text),
         extraction_method=EXTRACTION_METHOD,
         source_priority=source.priority,
+        page_count=1,
         quality_flags=quality_flags,
         raw_html=raw_html,
+        text=text,
+    )
+
+
+def _build_pdf_document(
+    source: SourceRecord,
+    response: FetchResponse,
+    captured_at: datetime,
+) -> IngestedDocument:
+    pdf_path = PROJECT_ROOT / source.local_path
+    page_title, text, page_count = extract_pdf(pdf_path)
+
+    quality_flags: list[str] = []
+    if not page_title:
+        page_title = source.source_name
+        quality_flags.append("pdf_metadata_missing_title")
+    if len(text) < TEXT_YIELD_WARNING_THRESHOLD:
+        quality_flags.append("low_text_yield")
+
+    return IngestedDocument(
+        document_id=document_id(source.source_id, captured_at),
+        source_id=source.source_id,
+        source_url=source.source_url,
+        final_url=response.final_url,
+        publisher=infer_publisher(response.final_url, source.source_name),
+        page_title=page_title,
+        source_type=source.source_type,
+        jurisdiction="Australia",
+        policy_area=infer_policy_area(source.source_id),
+        language="en-AU",
+        captured_at=iso_utc(captured_at),
+        fetched_at=iso_utc(captured_at),
+        last_verified_at=iso_utc(captured_at),
+        http_status=response.status_code,
+        content_type=response.content_type.split(";", 1)[0].strip(),
+        source_sha256=hashlib.sha256(response.body).hexdigest(),
+        text_sha256=sha256_text(text),
+        extraction_method=PDF_EXTRACTION_METHOD,
+        source_priority=source.priority,
+        page_count=page_count,
+        quality_flags=quality_flags,
         text=text,
     )
 
@@ -107,16 +155,29 @@ def run_ingestion(
     text_dir.mkdir(parents=True, exist_ok=True)
 
     metadata_path = output_dir / "metadata.jsonl"
-    chunks_path = output_dir / 'chunks.jsonl'
+    chunks_path = output_dir / "chunks.jsonl"
     documents: list[dict[str, Any]] = []
     chunks: list[dict[str, Any]] = []
 
     for source in sources:
-        response = fetch_page(source.source_url)
+        response = (
+            FetchResponse(
+                final_url=source.source_url,
+                status_code=200,
+                content_type="application/pdf",
+                body=(PROJECT_ROOT / source.local_path).read_bytes(),
+            )
+            if source.local_path
+            else fetch_page(source.source_url)
+        )
         document = build_document(source, response, captured_at)
-        raw_path = raw_dir / f"{document.document_id}.html"
+        raw_suffix = ".pdf" if source.local_path else ".html"
+        raw_path = raw_dir / f"{document.document_id}{raw_suffix}"
         text_path = text_dir / f"{document.document_id}.txt"
-        raw_path.write_text(document.raw_html, encoding="utf-8")
+        if source.local_path:
+            raw_path.write_bytes(response.body)
+        else:
+            raw_path.write_text(document.raw_html, encoding="utf-8")
         text_path.write_text(document.text, encoding="utf-8")
         documents.append(document.metadata())
         chunks.extend(asdict(chunk) for chunk in chunk_document(document))
@@ -126,7 +187,7 @@ def run_ingestion(
         encoding="utf-8",
     )
     chunks_path.write_text(
-        ''.join(f'{json.dumps(chunk, ensure_ascii=False, sort_keys=True)}\n' for chunk in chunks),
-        encoding='utf-8',
+        "".join(f"{json.dumps(chunk, ensure_ascii=False, sort_keys=True)}\n" for chunk in chunks),
+        encoding="utf-8",
     )
     return documents

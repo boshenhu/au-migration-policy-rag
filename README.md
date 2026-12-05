@@ -86,6 +86,12 @@ Install the development environment and run the first three official pages:
 uv run python -m src.ingestion.cli --limit 3
 ```
 
+To ingest the captured legislative PDF:
+
+```powershell
+uv run python -m src.ingestion.cli --source-ids legislation_f2026l01607
+```
+
 ## Validate evaluation data
 
 ```powershell
@@ -96,4 +102,4 @@ This checks the active golden set and candidate queue for schema, source, identi
 
 ## Ingestion artifacts
 
-Artifacts are written to `artifacts/ingestion` and are intentionally not committed. Each run stores raw HTML, extracted text, document metadata, and structure-aware chunks in `chunks.jsonl`. The extractor reads both visible HTML and Home Affairs hidden page-schema fields.
+Artifacts are written to `artifacts/ingestion` and are intentionally not committed. Each run stores raw HTML or PDF bytes, extracted text, document metadata, and structure-aware chunks in `chunks.jsonl`. The HTML extractor reads both visible HTML and Home Affairs hidden page-schema fields. Local PDF sources are extracted with `pdfplumber`, preserve page boundaries, and store `page_count`.

@@ -3,7 +3,9 @@ name = "au-migration-policy-rag"
 version = "0.1.0"
 description = "Citation-first RAG over official Australian migration and education policy sources"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  "pdfplumber>=0.11.0",
+]
 
 [dependency-groups]
 dev = [

@@ -24,6 +24,7 @@ def load_sources(path: Path, limit: int | None = None, source_ids: Iterable[str]
             source_type=row["source_type"],
             priority=row["priority"],
             why_this_source=row["why_this_source"],
+            local_path=row.get("local_path") or "",
         )
         for row in rows
     ]

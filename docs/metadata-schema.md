@@ -37,9 +37,10 @@ Every ingested page must store:
 | `last_verified_at` | yes | UTC timestamp when the capture was last checked against the live page. |
 | `http_status` | yes | HTTP status code returned by the fetch. |
 | `content_type` | yes | Response content type. |
-| `html_sha256` | yes | SHA-256 hash of the raw HTML response. |
+| `source_sha256` | yes | SHA-256 hash of the raw source capture. |
 | `text_sha256` | yes | SHA-256 hash of the extracted text. |
 | `extraction_method` | yes | Extractor used, such as `trafilatura` or `custom-html-v1`. |
+| `page_count` | yes | Number of extracted pages; `1` for single-page HTML and the PDF page count for PDFs. |
 | `publication_date` | no | Date shown on the page, if present. |
 | `effective_from` | no | Policy effective date, if explicitly stated. |
 | `effective_to` | no | Policy end or replacement date, if explicitly stated. |
@@ -48,7 +49,9 @@ Every ingested page must store:
 | `license` | no | License or reuse terms shown by the source. |
 | `access_rights` | no | Public, restricted, or login-only access state. |
 | `source_priority` | yes | `high`, `medium`, or `low`, matching the seed CSV. |
-| `quality_flags` | yes | Array of quality warnings such as `table_heavy`, `dynamic_content`, or `low_text_yield`. |
+| `quality_flags` | yes | Array of quality warnings such as `table_heavy`, `dynamic_content`, `low_text_yield`, or `pdf_metadata_missing_title`. |
+
+Local PDF sources additionally store `local_path` in `data/seed_sources.csv`. The path is resolved relative to the repository root, and the file is copied into the ingestion raw directory.
 
 ## Raw chunk schema
 
@@ -163,7 +166,7 @@ A retrieval or generation result fails if:
   "last_verified_at": "2025-12-02T00:00:00Z",
   "http_status": 200,
   "content_type": "text/html",
-  "html_sha256": "placeholder",
+  "source_sha256": "placeholder",
   "text_sha256": "placeholder",
   "extraction_method": "custom-html-v1",
   "source_priority": "high",
